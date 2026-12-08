@@ -1,0 +1,11 @@
+desc "Preview a version's shared release notes without uploading"
+lane :preview do |options|
+  UI.user_error!("Pass directory, version and platform options") unless options[:directory] && options[:version] && options[:platform]
+  release = shared_release_notes(
+    directory: File.expand_path(options[:directory]),
+    version: options[:version],
+    platform: options[:platform]
+  )
+  UI.message("Release notes selected for #{release.fetch(:version)}")
+  release.fetch(:notes).each { |locale, text| UI.message("#{locale}\n#{text}") }
+end
