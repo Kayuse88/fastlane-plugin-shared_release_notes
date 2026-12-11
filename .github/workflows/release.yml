@@ -1,0 +1,47 @@
+name: Publish gem
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: ${{ !github.event.deleted }}
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: '3.4'
+
+      - name: Validate tag and build gem
+        run: |
+          version=$(ruby -r ./lib/fastlane/plugin/shared_release_notes/version.rb -e 'print Fastlane::SharedReleaseNotes::VERSION')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Release tag must be v$version"
+            exit 1
+          fi
+          gem build fastlane-plugin-shared_release_notes.gemspec --output "$RUNNER_TEMP/fastlane-plugin-shared_release_notes.gem"
+
+      - name: Authenticate to RubyGems.org
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
+
+      - name: Publish gem
+        run: gem push --host https://rubygems.org "$RUNNER_TEMP/fastlane-plugin-shared_release_notes.gem"

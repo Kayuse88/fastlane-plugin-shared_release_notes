@@ -15,6 +15,8 @@ gem "fastlane-plugin-shared_release_notes",
 
 If your `Gemfile` doesn’t already load the Pluginfile, add `eval_gemfile("fastlane/Pluginfile")`. Then run `bundle install` from the app root.
 
+Once the gem is published on RubyGems.org, you can use `gem "fastlane-plugin-shared_release_notes"` in your Pluginfile.
+
 ## Example
 
 Create `release_notes/1.0.1` at the app root. The plugin reads `release_notes/1.0.1.txt` only if the extensionless file is missing. Use UTF-8 and Google Play language tags, with up to 500 characters per translation.
@@ -68,3 +70,26 @@ Fastlane::Helper::SharedReleaseNotesHelper.with_android_metadata(release: releas
   )
 end
 ```
+
+## Publishing to RubyGems.org
+
+For the first release, use these values to register the workflow on RubyGems.org. [Pending Trusted Publishers](https://rubygems.org/profile/oidc/pending_trusted_publishers)
+
+| Field | Value |
+| --- | --- |
+| Gem name | `fastlane-plugin-shared_release_notes` |
+| Repository owner | `Kayuse88` |
+| Repository name | `fastlane-plugin-shared_release_notes` |
+| Workflow filename | `release.yml` |
+| Environment | `release` |
+
+In GitHub, go to **Settings → Secrets and variables → Actions → Variables** and set the repository variable `RUBYGEMS_OWNER_ID` to the numeric account ID shown on the Pending Trusted Publishers page. You can remove this variable after the first successful publish. If the gem already exists, add a Trusted Publisher from its RubyGems.org page using the same repository, workflow, and environment values.
+
+Push a `v`-prefixed tag from a commit that includes the release workflow and the matching version in `lib/fastlane/plugin/shared_release_notes/version.rb`. The following commands publish version `0.1.0`.
+
+```sh
+git tag -a v0.1.0 -m "Release 0.1.0"
+git push origin v0.1.0
+```
+
+GitHub Actions runs the test matrix, checks that the tag matches the gem version, and publishes the gem to RubyGems.org.
