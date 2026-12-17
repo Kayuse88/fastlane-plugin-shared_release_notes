@@ -5,11 +5,24 @@ describe Fastlane::Helper::SharedReleaseNotesHelper do
   end
 
   describe '.load' do
-    it 'loads a file named after the version on both platforms' do
+    it 'prefers the version file over default on both platforms' do
+      write_notes({ 'en-US' => 'General fixes' }, version: 'default')
       File.write(File.join(@directory, '1.0.0'), "<ko-KR>\n수정\n</ko-KR>")
 
       expect(load_notes(version: '1.0.0')).to eq('ko' => '수정')
       expect(load_notes(version: '1.0.0', platform: :android)).to eq('ko-KR' => '수정')
+    end
+
+    it 'uses default when the requested version is missing and maps iOS locales' do
+      write_notes({ 'ko-KR' => '버그 수정' }, version: 'default')
+
+      expect(load_notes).to eq('ko' => '버그 수정')
+    end
+
+    it 'reports validation errors in the selected default file' do
+      path = write_notes({ 'en-US' => '' }, version: 'default')
+
+      expect { load_notes }.to raise_error(StandardError, "Release notes empty: #{path} (en-US)")
     end
 
     it 'reports the missing version file when only a .txt file exists' do
@@ -85,6 +98,7 @@ describe Fastlane::Helper::SharedReleaseNotesHelper do
     end
 
     it 'rejects an empty file when locales are inferred' do
+      write_notes({ 'en-US' => 'General fixes' }, version: 'default')
       File.write(File.join(@directory, '4.1.0'), "\n  \n")
 
       expect { load_notes }.to raise_error(StandardError, /empty/i)
@@ -110,6 +124,7 @@ describe Fastlane::Helper::SharedReleaseNotesHelper do
 
     it 'requires all explicitly configured locales' do
       write_notes({ 'en-US' => 'Fixes' })
+      write_notes({ 'en-US' => 'General fixes', 'ko-KR' => '버그 수정' }, version: 'default')
 
       expect { load_notes(locales: ['en-US', 'ko-KR']) }.to raise_error(StandardError, /missing/i)
     end

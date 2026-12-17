@@ -30,6 +30,13 @@ describe Fastlane::Actions::SharedReleaseNotesAction do
     )
   end
 
+  it 'keeps the AAB version and version code when using default notes' do
+    write_notes({ 'ko-KR' => '버그 수정' }, version: 'default')
+    release = run_action(directory: @directory, aab: write_aab(version: '4.2.0'), bundletool: write_bundletool)
+
+    expect(release).to eq(version: '4.2.0', version_code: 77, notes: { 'ko-KR' => '버그 수정' })
+  end
+
   it 'supports validating an explicit version before a binary has been built' do
     release = run_action(directory: @directory, version: '4.1.0', platform: 'ios')
 

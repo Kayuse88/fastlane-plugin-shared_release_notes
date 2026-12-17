@@ -50,7 +50,7 @@ module Fastlane
         raise "Invalid AAB manifest in #{artifact}: #{e.message}"
       end
 
-      # Loads an exact version, requiring the specified locales or all file locales and enforcing 500 characters per note.
+      # Loads the version file or default and validates the selected locales and 500-character limit.
       def self.load(version:, platform:, directory:, locales: nil, locale_mapping: {})
         raise "Unsupported release notes platform: #{platform}" unless [:ios, :android].include?(platform)
 
@@ -100,9 +100,12 @@ module Fastlane
         end
 
         path = File.join(directory, version)
-        raise "Release notes file missing: #{path}" unless File.file?(path)
+        return path if File.file?(path)
 
-        path
+        fallback = File.join(directory, 'default')
+        return fallback if File.file?(fallback)
+
+        raise "Release notes file missing: #{path}"
       end
 
       def self.read_translations(source)

@@ -1,6 +1,6 @@
 # Shared release notes for Fastlane
 
-Write one multilingual release note file per app version and reuse it on the App Store and Google Play. The `shared_release_notes` action reads the version from an IPA or AAB, finds the matching file, and returns the notes keyed by locale.
+Share multilingual release notes between the App Store and Google Play. The `shared_release_notes` action reads the version from an IPA or AAB, selects the matching file or falls back to `default`, and returns the notes keyed by locale.
 
 ## Getting Started
 
@@ -26,6 +26,8 @@ Create `release_notes/1.0.1` at the app root. The filename must match the app ve
 Fixed a crash when opening saved items.
 </en-US>
 ```
+
+Optionally, create `release_notes/default` with the same format and no file extension. The plugin uses it only when the version file is missing. If the version file exists, any errors or missing required translations in that file still fail validation. If neither file exists, the action reports the missing version file.
 
 Add this lane to `fastlane/Fastfile` to preview the notes without building or uploading an app.
 

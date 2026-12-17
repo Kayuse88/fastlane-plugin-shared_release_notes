@@ -52,13 +52,13 @@ module Fastlane
 
       # Explains the source format and locale validation contract.
       def self.details
-        'Reads Google Play language tags from a file named exactly after the IPA marketing version, AAB versionName, or explicit version. Validates UTF-8, tags, required locales and the shared 500-character limit before any upload.'
+        'Reads notes from the file named after the IPA marketing version, AAB versionName, or explicit version. Uses the default file if the version file is missing. Validates UTF-8, Google Play language tags, required locales and the shared 500-character limit before any upload.'
       end
 
       # Declares supported sources, project locales and the optional bundletool executable.
       def self.available_options
         [
-          FastlaneCore::ConfigItem.new(key: :directory, description: 'Directory containing release notes named by version without a file extension', type: String),
+          FastlaneCore::ConfigItem.new(key: :directory, description: 'Directory containing extensionless release notes named by version and an optional default file', type: String),
           FastlaneCore::ConfigItem.new(key: :ipa, description: 'IPA whose marketing version selects the notes', type: String, optional: true),
           FastlaneCore::ConfigItem.new(key: :aab, description: 'AAB whose versionName selects the notes', type: String, optional: true),
           FastlaneCore::ConfigItem.new(key: :version, description: 'Explicit major.minor.patch version for validation without an artifact', type: String, optional: true),
