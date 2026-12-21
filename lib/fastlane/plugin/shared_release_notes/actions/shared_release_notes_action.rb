@@ -37,7 +37,7 @@ module Fastlane
 
       # Describes the action in Fastlane's action listing.
       def self.description
-        'Select and validate shared, handwritten store release notes by app version'
+        'Select and validate store release notes by app version and platform'
       end
 
       # Identifies the plugin maintainer.
@@ -52,13 +52,13 @@ module Fastlane
 
       # Explains the source format and locale validation contract.
       def self.details
-        'Reads notes from the file named after the IPA marketing version, AAB versionName, or explicit version. Uses the default file if the version file is missing. Validates UTF-8, Google Play language tags, required locales and the shared 500-character limit before any upload.'
+        'Looks for the version file in the ios or android subdirectory first, then in the shared directory, then falls back to default. Validates UTF-8, Google Play language tags, required locales and the 500-character limit before any upload.'
       end
 
       # Declares supported sources, project locales and the optional bundletool executable.
       def self.available_options
         [
-          FastlaneCore::ConfigItem.new(key: :directory, description: 'Directory containing extensionless release notes named by version and an optional default file', type: String),
+          FastlaneCore::ConfigItem.new(key: :directory, description: 'Root directory for shared notes, optional ios and android subdirectories and an optional default file', type: String),
           FastlaneCore::ConfigItem.new(key: :ipa, description: 'IPA whose marketing version selects the notes', type: String, optional: true),
           FastlaneCore::ConfigItem.new(key: :aab, description: 'AAB whose versionName selects the notes', type: String, optional: true),
           FastlaneCore::ConfigItem.new(key: :version, description: 'Explicit major.minor.patch version for validation without an artifact', type: String, optional: true),

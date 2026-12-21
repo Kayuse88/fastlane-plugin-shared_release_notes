@@ -27,8 +27,6 @@ Fixed a crash when opening saved items.
 </en-US>
 ```
 
-Optionally, create `release_notes/default` with the same format and no file extension. The plugin uses it only when the version file is missing. If the version file exists, any errors or missing required translations in that file still fail validation. If neither file exists, the action reports the missing version file.
-
 Add this lane to `fastlane/Fastfile` to preview the notes without building or uploading an app.
 
 ```ruby
@@ -48,6 +46,20 @@ bundle exec fastlane preview_notes store:android
 ```
 
 In a release lane, replace `version` and `platform` with `ipa: ipa_path` or `aab: aab_path` to select the notes from the build’s version automatically.
+
+## Platform-specific notes and defaults
+
+To publish different notes for the same version, create `release_notes/ios/1.0.1` and `release_notes/android/1.0.1`. Keep `directory` set to `release_notes` and use the same language tags and extensionless filenames as above.
+
+For version `1.0.1`, each platform uses the first file it finds in its column.
+
+| Priority | iOS | Android |
+| --- | --- | --- |
+| 1 | `release_notes/ios/1.0.1` | `release_notes/android/1.0.1` |
+| 2 | `release_notes/1.0.1` | `release_notes/1.0.1` |
+| 3 | `release_notes/default` | `release_notes/default` |
+
+If only iOS needs different notes, add just `ios/1.0.1`. Android will still use the shared version file or `default`. Each file must contain all required translations. The action fails if the selected file is invalid or if no file exists.
 
 ## iOS locale mapping
 

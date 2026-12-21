@@ -5,6 +5,31 @@ describe Fastlane::Helper::SharedReleaseNotesHelper do
   end
 
   describe '.load' do
+    it 'overrides shared notes only for the matching platform and version' do
+      write_notes({ 'en-US' => 'Shared' })
+      write_notes({ 'en-US' => 'Widgets' }, platform: :ios)
+      write_notes({ 'en-US' => 'Next release' }, version: '4.2.0')
+
+      expect(load_notes(platform: :ios)).to eq('en-US' => 'Widgets')
+      expect(load_notes(platform: :android)).to eq('en-US' => 'Shared')
+      expect(load_notes(platform: :ios, version: '4.2.0')).to eq('en-US' => 'Next release')
+    end
+
+    it 'uses default for the other platform when there is no shared version file' do
+      write_notes({ 'en-US' => 'General fixes' }, version: 'default')
+      write_notes({ 'en-US' => 'Notifications' }, platform: :android)
+
+      expect(load_notes(platform: :android)).to eq('en-US' => 'Notifications')
+      expect(load_notes(platform: :ios)).to eq('en-US' => 'General fixes')
+    end
+
+    it 'reports missing translations in the platform file even when shared notes contain them' do
+      write_notes({ 'en-US' => 'Shared', 'ko-KR' => '공통' })
+      path = write_notes({ 'en-US' => 'Widgets' }, platform: :ios)
+
+      expect { load_notes(platform: :ios, locales: ['en-US', 'ko-KR']) }.to raise_error(StandardError, "Release notes missing: #{path} (ko-KR)")
+    end
+
     it 'prefers the version file over default on both platforms' do
       write_notes({ 'en-US' => 'General fixes' }, version: 'default')
       File.write(File.join(@directory, '1.0.0'), "<ko-KR>\n수정\n</ko-KR>")

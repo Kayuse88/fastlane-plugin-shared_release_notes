@@ -30,6 +30,17 @@ describe Fastlane::Actions::SharedReleaseNotesAction do
     )
   end
 
+  it 'selects separate platform notes for an IPA and AAB with the same version' do
+    write_notes({ 'ko-KR' => '위젯 개선' }, platform: :ios)
+    write_notes({ 'ko-KR' => '알림 개선' }, platform: :android)
+
+    ios = run_action(directory: @directory, ipa: write_ipa)
+    android = run_action(directory: @directory, aab: write_aab, bundletool: write_bundletool)
+
+    expect(ios).to eq(version: '4.1.0', notes: { 'ko' => '위젯 개선' })
+    expect(android).to eq(version: '4.1.0', version_code: 77, notes: { 'ko-KR' => '알림 개선' })
+  end
+
   it 'keeps the AAB version and version code when using default notes' do
     write_notes({ 'ko-KR' => '버그 수정' }, version: 'default')
     release = run_action(directory: @directory, aab: write_aab(version: '4.2.0'), bundletool: write_bundletool)

@@ -16,8 +16,10 @@ Fastlane.load_actions
 # Builds isolated handwritten notes and synthetic artifacts without accessing a store.
 module ReleaseNotesFixtures
   # Writes language-tagged notes and returns their path inside this example's temporary directory.
-  def write_notes(notes, version: '4.1.0')
-    path = File.join(@directory, version)
+  def write_notes(notes, version: '4.1.0', platform: nil)
+    directory = platform ? File.join(@directory, platform.to_s) : @directory
+    FileUtils.mkdir_p(directory)
+    path = File.join(directory, version)
     blocks = notes.map { |locale, text| "<#{locale}>\n#{text}\n</#{locale}>\n" }
     File.write(path, blocks.join("\n"), encoding: 'UTF-8')
     path
